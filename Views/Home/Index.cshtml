@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/css/home.css" asp-append-version="true" />
+}
+
+<div class="home-page">
+    <div class="home-shell">
+        <!-- TOP: Xin chào + Đăng xuất -->
+        <header class="home-top">
+            <h1 class="home-greeting">
+                Xin chào, <span>@(ViewBag.FullName ?? "Người dùng")</span>
+            </h1>
+
+            <div class="home-top-right">
+                <span class="home-top-email">@ViewBag.UserEmail</span>
+                <a asp-controller="Login"
+                   asp-action="Logout"
+                   class="home-top-logout">
+                    Đăng xuất
+                </a>
+            </div>
+        </header>
+
+        <!-- CARD TÌM KIẾM (luôn hiện) -->
+        <section class="home-card search-card">
+            <h2 class="home-card-title">Tìm kiếm thời tiết</h2>
+
+            <form id="weather-search-form" class="search-form">
+                <input type="text"
+                       id="search-query"
+                       name="query"
+                       class="search-input"
+                       placeholder="Nhập tên thành phố (vd: Đà Lạt)"
+                       autocomplete="off" />
+
+                <button type="submit" class="search-button">
+                    Tìm kiếm
+                </button>
+            </form>
+        </section>
+
+        <!-- PHẦN NỘI DUNG SAU KHI TÌM KIẾM (ẩn lúc đầu, JS sẽ mở ra) -->
+        <main id="home-content" class="home-content home-content--hidden">
+
+            <!-- THỜI TIẾT HIỆN TẠI -->
+            <section class="home-card current-card">
+                <div class="current-header">
+                    <div class="current-location">
+                        <h3 id="current-city-name">---</h3>
+                        <p id="current-weather-desc" class="current-desc">
+                            Chưa có dữ liệu.
+                        </p>
+                    </div>
+                    <div class="current-updated">
+                        Cập nhật:
+                        <span id="current-updated-at">--:-- --/--/----</span>
+                    </div>
+                </div>
+
+                <div class="current-body">
+                    <div class="current-main">
+                        <div class="current-icon" id="current-weather-icon">
+                            ☁️
+                        </div>
+                    </div>
+
+                    <div class="current-temp-block">
+                        <!-- CHỖ NÀY NHẤT ĐỊNH PHẢI LÀ current-temp-value -->
+                        <span id="current-temp-value" class="current-temp">--°C</span>
+
+                        <div class="current-extra">
+                            <div class="extra-item">
+                                <span class="extra-label">Nhiệt độ:</span>
+                                <span class="extra-value" id="current-temp-detail">--°C</span>
+                            </div>
+                            <div class="extra-item">
+                                <span class="extra-label">Độ ẩm:</span>
+                                <span class="extra-value" id="current-humidity">--%</span>
+                            </div>
+                            <div class="extra-item">
+                                <span class="extra-label">Gió:</span>
+                                <span class="extra-value" id="current-wind">-- m/s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="current-actions">
+                    <button id="btn-add-favorite" class="home-secondary-btn">
+                        + Đã yêu thích / Thêm vào yêu thích
+                    </button>
+                </div>
+            </section>
+
+
+            <!-- DỰ BÁO 5 NGÀY -->
+            <section class="home-card forecast5-card">
+                <header class="forecast5-header">
+                    <h3 class="home-card-title">Dự báo 5 ngày tới</h3>
+                    <p class="forecast5-subtitle">
+                        Hiển thị nhiệt độ & trạng thái thời tiết mỗi ngày.
+                    </p>
+                </header>
+
+                <div id="forecast5-list" class="forecast5-list">
+                    <!-- JS sẽ render các item forecast vào đây -->
+                    <div class="forecast5-empty">
+                        Chưa có dữ liệu. Vui lòng tìm kiếm một địa điểm.
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/js/home.js" asp-append-version="true"></script>
+}

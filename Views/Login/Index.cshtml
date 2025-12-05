@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Đăng nhập</h1>
+        <p class="auth-subtitle">
+            Truy cập hệ thống dự báo thời tiết cá nhân của bạn.
+        </p>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="auth-message error">
+                @ViewBag.Message
+            </div>
+        }
+
+        <form asp-action="Index" asp-controller="Login" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="auth-group">
+                <label class="auth-label" for="email">Email</label>
+                <input class="auth-input"
+                       type="email"
+                       id="email"
+                       name="email"
+                       placeholder="name@email.com"
+                       required />
+            </div>
+
+            <div class="auth-group">
+                <label class="auth-label" for="password">Mật khẩu</label>
+                <input class="auth-input"
+                       type="password"
+                       id="password"
+                       name="password"
+                       placeholder="********"
+                       required />
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="auth-btn">
+                    Đăng nhập
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <span>Chưa có tài khoản?</span>
+            <a class="auth-link" asp-controller="Register" asp-action="Index">
+                Đăng ký ngay
+            </a>
+        </div>
+    </div>
+</div>

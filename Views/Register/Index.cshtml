@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Đăng ký tài khoản</h1>
+        <p class="auth-subtitle">
+            Tạo tài khoản để lưu địa điểm yêu thích và lịch sử tìm kiếm thời tiết.
+        </p>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="auth-message error">
+                @ViewBag.Message
+            </div>
+        }
+
+        <form asp-action="Index" asp-controller="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="auth-group">
+                <label class="auth-label" for="name">Họ tên</label>
+                <input class="auth-input"
+                       type="text"
+                       id="name"
+                       name="name"
+                       placeholder="Nhập họ tên của bạn"
+                       required />
+            </div>
+
+            <div class="auth-group">
+                <label class="auth-label" for="email">Email</label>
+                <input class="auth-input"
+                       type="email"
+                       id="email"
+                       name="email"
+                       placeholder="name@email.com"
+                       required />
+            </div>
+
+            <div class="auth-group">
+                <label class="auth-label" for="password">Mật khẩu</label>
+                <input class="auth-input"
+                       type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Tối thiểu 6 ký tự"
+                       required />
+            </div>
+
+            <div class="auth-group">
+                <label class="auth-label" for="confirm_password">Nhập lại mật khẩu</label>
+                <input class="auth-input"
+                       type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       placeholder="Nhập lại mật khẩu"
+                       required />
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="auth-btn">
+                    Đăng ký
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <span>Đã có tài khoản?</span>
+            <a class="auth-link" asp-controller="Login" asp-action="Index">
+                Đăng nhập ngay
+            </a>
+        </div>
+    </div>
+</div>
