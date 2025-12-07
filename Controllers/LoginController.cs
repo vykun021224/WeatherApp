@@ -68,7 +68,8 @@ namespace WeatherApp.Controllers
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Index");
+            // Sau khi đăng xuất quay về Home – trang public
+            return RedirectToAction("Index", "Home");
         }
     }
 }

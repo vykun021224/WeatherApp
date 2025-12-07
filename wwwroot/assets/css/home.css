@@ -1071,3 +1071,227 @@ body {
     content: "💧";
     color: #38bdf8; /* xanh dương nhạt */
 }
+/* Bỏ tấm nền xanh to phía sau các khung trên trang home */
+main {
+    background: transparent !important;
+}
+
+/* Nếu có wrapper .home-page thì cũng bỏ nền và shadow của nó */
+.home-page {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+}
+/* Box chung giống các khung khác */
+.section-box {
+    background: rgba(10, 14, 26, 0.95);
+    border-radius: 24px;
+    padding: 20px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Header của khung */
+.section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 16px;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.section-subtitle {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Hàng chip địa điểm yêu thích */
+.favorites-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Chip */
+.chip {
+    border-radius: 999px;
+    padding: 6px 16px;
+    border: 1px solid rgba(255, 188, 87, 0.4);
+    background: rgba(255, 188, 87, 0.08);
+    color: #ffbc57;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .chip:hover {
+        background: rgba(255, 188, 87, 0.25);
+        transform: translateY(-1px);
+    }
+
+.empty-note {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+.history-section .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .history-section .section-header .section-title {
+        flex-shrink: 0;
+    }
+
+    .history-section .section-header .section-subtitle {
+        flex: 1;
+        opacity: 0.7;
+        font-size: 0.85rem;
+    }
+
+.btn-link-small {
+    border: none;
+    background: none;
+    color: #fbbb66; /* hoặc màu accent của bạn */
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.history-chips {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+/* ===== DỰ BÁO 5 NGÀY - TIMELINE NGANG ===== */
+
+.forecast-timeline {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+}
+
+    .forecast-timeline::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .forecast-timeline::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+    }
+
+/* Card cho từng ngày */
+.forecast-day-card {
+    min-width: 170px;
+    max-width: 190px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: radial-gradient(circle at top left, #252639 0%, #161722 60%, #11131c 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    scroll-snap-align: start;
+}
+
+/* Header: thứ + ngày */
+.forecast-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+
+    .forecast-day-header .day-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .forecast-day-header .day-date {
+        font-size: 0.8rem;
+        opacity: 0.7;
+    }
+
+/* Khối icon + nhiệt độ chính */
+.forecast-main {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.icon-temp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.forecast-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.temp-now {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.temp-range {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 2px;
+}
+
+.forecast-desc {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-top: 4px;
+}
+
+/* Info phụ: mưa, độ ẩm, gió, cảm giác */
+.forecast-extra {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    margin-top: 8px;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+}
+
+.extra-row {
+    display: flex;
+    justify-content: space-between;
+    opacity: 0.85;
+}
+
+/* Hover */
+.forecast-day-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+    transition: all 0.18s ease-out;
+}
+
+@media (max-width: 768px) {
+    .forecast-day-card {
+        min-width: 150px;
+    }
+}
+.forecast-timeline {
+    display: flex;
+    justify-content: space-between;
+}
+
+.forecast-day-card {
+    flex: 1;
+    min-width: 0;
+    margin: 0 10px;
+}

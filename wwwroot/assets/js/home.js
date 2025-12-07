@@ -6,7 +6,28 @@
     const homeContent = document.getElementById("home-content");
     const favoriteBtn = document.getElementById("btn-add-favorite");
 
+    // container hiển thị các chip địa điểm yêu thích
+    const favoriteChipsContainer = document.getElementById("favorite-chips");
+
     let currentWeatherData = null; // data city hiện tại
+    // ==== CLICK VÀO CHIP ĐỊA ĐIỂM YÊU THÍCH -> TÌM KIẾM LẠI ====
+    const favoriteChipList = document.getElementById("favorite-chip-list");
+
+    if (favoriteChipList) {
+        favoriteChipList.addEventListener("click", function (e) {
+            const chip = e.target.closest(".favorite-chip");
+            if (!chip) return;
+
+            const city = chip.dataset.city;
+            if (!city) return;
+
+            // Gán vào ô search và submit form
+            input.value = city;
+
+            const fakeEvent = new Event("submit");
+            form.dispatchEvent(fakeEvent);
+        });
+    }
 
     if (!form || !input) {
         console.warn("Không tìm thấy form hoặc ô nhập tìm kiếm.");
@@ -19,50 +40,10 @@
         if (el) el.textContent = value;
     }
 
-    const API_KEY = "f0a15f16bcddaf8342f68fe29f553dd1"; 
+    const API_KEY = "f0a15f16bcddaf8342f68fe29f553dd1";
 
-    // ================== HÀM ĐỒNG BỘ NÚT YÊU THÍCH VỚI DB ==================
-    async function syncFavoriteButton() {
-        if (!favoriteBtn || !currentWeatherData) return;
-
-        try {
-            // Gửi lên server hỏi: city hiện tại có đang favorite không?
-            const res = await fetch("/Home/CheckFavoriteLocation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    name: currentWeatherData.name,
-                    lat: currentWeatherData.coord.lat,
-                    lon: currentWeatherData.coord.lon
-                })
-            });
-
-            if (!res.ok) {
-                console.warn("Không kiểm tra được trạng thái favorite.");
-                return;
-            }
-
-            const data = await res.json();
-
-            if (data.isFavorite) {
-                favoriteBtn.classList.add("is-favorited");
-                favoriteBtn.textContent = "Đã yêu thích";
-            } else {
-                favoriteBtn.classList.remove("is-favorited");
-                favoriteBtn.textContent = "+ Thêm vào yêu thích";
-            }
-
-            favoriteBtn.disabled = false;
-        } catch (err) {
-            console.error("Lỗi syncFavoriteButton:", err);
-        }
-    }
-
-    // ================== XỬ LÝ TÌM KIẾM ==================
-    form.addEventListener("submit", async function (e) {
-        e.preventDefault();
-
-        const query = input.value.trim();
+    // ================== HÀM GỌI API THEO TÊN THÀNH PHỐ ==================
+    async function loadWeatherByCity(query) {
         if (!query) {
             alert("Vui lòng nhập tên thành phố");
             return;
@@ -99,18 +80,60 @@
                 homeContent.classList.remove("home-content--hidden");
             }
 
-            // Cập nhật nút yêu thích theo DB (không reset cứng nữa)
+            // Cập nhật nút yêu thích theo DB
             await syncFavoriteButton();
         } catch (err) {
             console.error(err);
             alert(err.message || "Có lỗi khi gọi API thời tiết.");
         }
+    }
+
+    // ================== HÀM ĐỒNG BỘ NÚT YÊU THÍCH VỚI DB ==================
+    async function syncFavoriteButton() {
+        if (!favoriteBtn || !currentWeatherData) return;
+
+        try {
+            const res = await fetch("/Home/CheckFavoriteLocation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: currentWeatherData.name,
+                    lat: currentWeatherData.coord.lat,
+                    lon: currentWeatherData.coord.lon
+                })
+            });
+
+            if (!res.ok) {
+                console.warn("Không kiểm tra được trạng thái favorite.");
+                return;
+            }
+
+            const data = await res.json();
+
+            if (data.isFavorite) {
+                favoriteBtn.classList.add("is-favorited");
+                favoriteBtn.textContent = "Đã yêu thích";
+            } else {
+                favoriteBtn.classList.remove("is-favorited");
+                favoriteBtn.textContent = "+ Thêm vào yêu thích";
+            }
+
+            favoriteBtn.disabled = false;
+        } catch (err) {
+            console.error("Lỗi syncFavoriteButton:", err);
+        }
+    }
+
+    // ================== XỬ LÝ TÌM KIẾM (SUBMIT FORM) ==================
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const query = input.value.trim();
+        loadWeatherByCity(query);
     });
 
     // ===============  NÚT "THÊM VÀO YÊU THÍCH" (TOGGLE)  ===============
     if (favoriteBtn) {
         favoriteBtn.addEventListener("click", async function () {
-            // Nếu chưa có data thời tiết hiện tại thì thôi
             if (!currentWeatherData) return;
 
             try {
@@ -124,6 +147,13 @@
                     })
                 });
 
+                // Nếu chưa đăng nhập: backend trả 401 -> chuyển sang trang đăng nhập
+                if (res.status === 401) {
+                    alert("Vui lòng đăng nhập để lưu địa điểm yêu thích.");
+                    window.location.href = "/Login/Index";
+                    return;
+                }
+
                 if (!res.ok) {
                     alert("Không thể lưu trạng thái yêu thích.");
                     return;
@@ -131,7 +161,6 @@
 
                 const result = await res.json();
 
-                // Cập nhật lại giao diện theo kết quả server trả về
                 if (result.isFavorite) {
                     favoriteBtn.classList.add("is-favorited");
                     favoriteBtn.textContent = "Đã yêu thích";
@@ -139,12 +168,35 @@
                     favoriteBtn.classList.remove("is-favorited");
                     favoriteBtn.textContent = "+ Thêm vào yêu thích";
                 }
+
+                // (option) reload lại để list chip yêu thích cập nhật
+                // location.reload();
+
             } catch (err) {
                 console.error(err);
                 alert("Có lỗi khi gọi API yêu thích.");
             }
         });
     }
+
+    // ================== GẮN SỰ KIỆN CHO CÁC CHIP YÊU THÍCH ==================
+    function attachFavoriteChipEvents() {
+        if (!favoriteChipsContainer) return;
+
+        const chips = favoriteChipsContainer.querySelectorAll(".favorite-chip");
+        chips.forEach(chip => {
+            chip.addEventListener("click", function () {
+                const cityName = chip.dataset.name;
+                if (!cityName) return;
+
+                // Điền city vào ô tìm kiếm và load thời tiết
+                input.value = cityName;
+                loadWeatherByCity(cityName);
+            });
+        });
+    }
+
+    attachFavoriteChipEvents();
 
     // ================== HIỂN THỊ THỜI TIẾT HIỆN TẠI ==================
     function renderCurrent(data) {
@@ -182,14 +234,14 @@
         return "icon-clear";
     }
 
-    // ================== HIỂN THỊ DỰ BÁO 5 NGÀY ==================
+    // ================== HIỂN THỊ DỰ BÁO 5 NGÀY (TIMELINE NGANG) ==================
     function renderForecast(data) {
         const container = document.getElementById("forecast5-list");
         if (!container || !data || !Array.isArray(data.list)) return;
 
         container.innerHTML = "";
 
-        // Lấy khoảng 5 ngày: mỗi 8 bản ghi ~ 24h, lấy 5 ngày đầu
+        // Mỗi 8 điểm (3h x 8 = 24h) -> đại diện 1 ngày
         const byDay = [];
         for (let i = 0; i < data.list.length; i += 8) {
             byDay.push(data.list[i]);
@@ -197,56 +249,244 @@
         const days = byDay.slice(0, 5);
 
         if (days.length === 0) {
-            container.innerHTML = '<div class="forecast5-empty">Chưa có dữ liệu dự báo.</div>';
+            const div = document.createElement("div");
+            div.className = "forecast5-empty";
+            div.textContent = "Chưa có dữ liệu dự báo.";
+            container.appendChild(div);
             return;
         }
 
-        days.forEach(item => {
+        days.forEach((item) => {
             const d = new Date(item.dt * 1000);
-            const dayName = d.toLocaleDateString("vi-VN", { weekday: "short" });
+            const dayName = d.toLocaleDateString("vi-VN", { weekday: "short" }); // TH 2, TH 3...
             const dateLabel = d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 
             const temp = Math.round(item.main.temp);
-            const tempMin = item.main.temp_min ? Math.round(item.main.temp_min) : temp;
-            const tempMax = item.main.temp_max ? Math.round(item.main.temp_max) : temp;
+            const tempMin = item.main.temp_min != null ? Math.round(item.main.temp_min) : temp;
+            const tempMax = item.main.temp_max != null ? Math.round(item.main.temp_max) : temp;
+            const feelsLike = item.main.feels_like != null ? Math.round(item.main.feels_like) : temp;
 
             const w = (item.weather && item.weather[0]) || {};
             const iconClass = getForecastIconClass(w.main || "");
+            const description = (w.description || "").charAt(0).toUpperCase() + (w.description || "").slice(1);
 
-            // Xác suất mưa & độ ẩm (giống cột bên phải trong hình bạn gửi)
-            const popPercent = item.pop ? Math.round(item.pop * 100) : 0;
-            const humidity = item.main.humidity;
+            const popPercent = item.pop != null ? Math.round(item.pop * 100) : 0;
+            const humidity = item.main.humidity != null ? item.main.humidity : "--";
+            const windSpeed = item.wind && item.wind.speed != null ? item.wind.speed : null;
 
-            const div = document.createElement("div");
-            div.className = "forecast5-item";
-            div.innerHTML = `
-            <div class="forecast5-day">
-                <div class="forecast5-day-name">${dayName.toUpperCase()}</div>
-                <div class="forecast5-day-date">${dateLabel}</div>
+            const card = document.createElement("div");
+            card.className = "forecast-day-card";
+
+            card.innerHTML = `
+            <div class="forecast-day-header">
+                <div class="day-name">${dayName.toUpperCase()}</div>
+                <div class="day-date">${dateLabel}</div>
             </div>
 
-            <div class="forecast5-center">
-                <span class="forecast5-main-icon ${iconClass}"></span>
-                <div class="forecast5-temp">
-                    <span class="temp-max">${tempMax}°</span>
-                    <span class="temp-min">${tempMin}°</span>
+            <div class="forecast-main">
+                <div class="icon-temp">
+                    <span class="forecast5-main-icon ${iconClass}"></span>
+                    <div class="temp-now">
+                        ${tempMax}°
+                    </div>
+                </div>
+
+                <div class="temp-range">
+                    ${tempMin}° / ${tempMax}°
+                </div>
+                <div class="forecast-desc">
+                    ${description || ""}
                 </div>
             </div>
 
-            <div class="forecast5-right">
-                <div class="forecast5-extra">
-                    <div class="extra-item">
-                        <span class="extra-icon extra-icon--rain"></span>
-                        <span>${popPercent}%</span>
-                    </div>
-                    <div class="extra-item">
-                        <span class="extra-icon extra-icon--humidity"></span>
-                        <span>${humidity}%</span>
-                    </div>
+            <div class="forecast-extra">
+                <div class="extra-row">
+                    <span>Mưa</span>
+                    <span>${popPercent}%</span>
+                </div>
+                <div class="extra-row">
+                    <span>Độ ẩm</span>
+                    <span>${humidity}%</span>
+                </div>
+                <div class="extra-row">
+                    <span>Gió</span>
+                    <span>${windSpeed != null ? windSpeed.toFixed(1) : "--"} m/s</span>
+                </div>
+                <div class="extra-row">
+                    <span>Cảm giác</span>
+                    <span>${feelsLike}°</span>
                 </div>
             </div>
         `;
-            container.appendChild(div);
+
+            container.appendChild(card);
         });
     }
+
+    // ================== TỰ ĐỘNG LOAD TP. HỒ CHÍ MINH KHI VÀO TRANG ==================
+    (function autoLoadDefaultCity() {
+        const defaultCity = "Ho Chi Minh";
+        input.value = defaultCity;
+        loadWeatherByCity(defaultCity);
+    })();
 });
+// ====== CLICK ĐỊA ĐIỂM YÊU THÍCH (CHIP) ĐỂ TÌM KIẾM LẠI ======
+(function () {
+    function initFavoriteChips() {
+        const form = document.getElementById("weather-search-form");
+        const input = document.getElementById("search-query");
+        const chipsContainer = document.querySelector(".favorites-chips");
+
+        if (!form || !input || !chipsContainer) {
+            return; // thiếu phần nào thì thôi, khỏi xử lý
+        }
+
+        // Dùng event delegation trên cả khối .favorites-chips
+        chipsContainer.addEventListener("click", function (e) {
+            const chip = e.target.closest(".chip-favorite");
+            if (!chip) return;
+
+            // Lấy tên city
+            const cityName = chip.dataset.name || chip.textContent.trim();
+            if (!cityName) return;
+
+            // Gán vào ô input
+            input.value = cityName;
+
+            // Giả lập submit form để dùng lại toàn bộ logic search đang có
+            form.dispatchEvent(
+                new Event("submit", {
+                    bubbles: true,
+                    cancelable: true
+                })
+            );
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initFavoriteChips);
+    } else {
+        initFavoriteChips();
+    }
+})();
+// ========== LỊCH SỬ TÌM KIẾM ==========
+(function () {
+    const STORAGE_KEY = "weather_search_history";
+    const MAX_HISTORY = 8;
+
+    function loadHistory() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return [];
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return [];
+            return arr;
+        } catch {
+            return [];
+        }
+    }
+
+    function saveHistory(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function addToHistory(city) {
+        let list = loadHistory();
+
+        // Xóa nếu đã tồn tại để đưa lên đầu
+        list = list.filter((x) => x.toLowerCase() !== city.toLowerCase());
+
+        // Thêm lên đầu
+        list.unshift(city);
+
+        // Giới hạn số lượng
+        if (list.length > MAX_HISTORY) {
+            list = list.slice(0, MAX_HISTORY);
+        }
+
+        saveHistory(list);
+    }
+
+    function renderHistory() {
+        const container = document.getElementById("search-history");
+        if (!container) return;
+
+        const list = loadHistory();
+        container.innerHTML = "";
+
+        if (!list.length) {
+            const span = document.createElement("span");
+            span.className = "empty-note";
+            span.textContent = "Chưa có lịch sử tìm kiếm.";
+            container.appendChild(span);
+            return;
+        }
+
+        list.forEach((city) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip chip-history";
+            btn.textContent = city;
+            btn.dataset.city = city;
+            container.appendChild(btn);
+        });
+    }
+
+    function clearHistory() {
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistory();
+    }
+
+    function initSearchHistory() {
+        const form = document.getElementById("weather-search-form");
+        const input = document.getElementById("search-query");
+        const historyContainer = document.getElementById("search-history");
+        const clearBtn = document.getElementById("btn-clear-history");
+
+        if (!form || !input || !historyContainer) return;
+
+        // Khi submit form → lưu vào lịch sử
+        form.addEventListener("submit", function () {
+            const city = input.value.trim();
+            if (!city) return;
+            addToHistory(city);
+            renderHistory();
+        });
+
+        // Click vào chip lịch sử → gán lại input + submit
+        historyContainer.addEventListener("click", function (e) {
+            const btn = e.target.closest(".chip-history");
+            if (!btn) return;
+
+            const city = btn.dataset.city || btn.textContent.trim();
+            if (!city) return;
+
+            input.value = city;
+
+            form.dispatchEvent(
+                new Event("submit", {
+                    bubbles: true,
+                    cancelable: true
+                })
+            );
+        });
+
+        // Nút xóa lịch sử
+        if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+                if (confirm("Bạn có chắc muốn xóa toàn bộ lịch sử tìm kiếm?")) {
+                    clearHistory();
+                }
+            });
+        }
+
+        // Render lần đầu khi load trang
+        renderHistory();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initSearchHistory);
+    } else {
+        initSearchHistory();
+    }
+})();

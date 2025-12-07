@@ -1,6 +1,12 @@
 ﻿@{
     ViewData["Title"] = "Trang chủ";
 }
+@using WeatherApp.Models
+
+@{
+    var favorites = ViewBag.Favorites as List<FavoriteLocation>;
+}
+
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/css/home.css" asp-append-version="true" />
@@ -9,20 +15,24 @@
 <div class="home-page">
     <div class="home-shell">
         <!-- TOP: Xin chào + Đăng xuất -->
-        <header class="home-top">
-            <h1 class="home-greeting">
-                Xin chào, <span>@(ViewBag.FullName ?? "Người dùng")</span>
-            </h1>
-
-            <div class="home-top-right">
-                <span class="home-top-email">@ViewBag.UserEmail</span>
-                <a asp-controller="Login"
-                   asp-action="Logout"
-                   class="home-top-logout">
+        <div class="header-right">
+            @if (ViewBag.IsLoggedIn == true)
+            {
+                <span>Xin chào, <strong>@ViewBag.FullName</strong></span>
+                <a asp-controller="Login" asp-action="Logout" class="btn-link">
                     Đăng xuất
                 </a>
-            </div>
-        </header>
+
+            }
+            else
+            {
+                <span>Xin chào, <strong>Khách</strong></span>
+                <a asp-controller="Login" asp-action="Index" class="btn-link">
+                    Đăng nhập
+                </a>
+            }
+        </div>
+
 
         <!-- CARD TÌM KIẾM (luôn hiện) -->
         <section class="home-card search-card">
@@ -42,6 +52,62 @@
             </form>
         </section>
 
+        <!-- ĐỊA ĐIỂM YÊU THÍCH -->
+        <div class="section-box favorites-section">
+            <div class="section-header">
+                <div class="section-title">Địa điểm yêu thích</div>
+                <div class="section-subtitle">Nhấp để xem nhanh</div>
+            </div>
+
+            <div class="favorites-chips">
+                @if (ViewBag.IsLoggedIn == true)
+                {
+                    if (favorites != null && favorites.Any())
+                    {
+                        foreach (var item in favorites)
+                        {
+                            <button class="chip chip-favorite"
+                                    data-name="@item.Name"
+                                    data-lat="@item.Lat"
+                                    data-lon="@item.Lon"
+                                    type="button">
+                                @item.Name
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <span class="empty-note">
+                            Bạn chưa lưu địa điểm nào. Hãy tìm kiếm và bấm “Thêm vào yêu thích”.
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="empty-note">
+                        Đăng nhập để lưu và xem nhanh địa điểm yêu thích.
+                    </span>
+                }
+            </div>
+        </div>
+        <!-- /ĐỊA ĐIỂM YÊU THÍCH -->
+        <!-- LỊCH SỬ TÌM KIẾM -->
+        <div class="section-box history-section">
+            <div class="section-header">
+                <div class="section-title">Đã tìm gần đây</div>
+                <div class="section-subtitle">Nhấp để xem lại</div>
+                <button type="button"
+                        id="btn-clear-history"
+                        class="btn-link-small">
+                    Xóa lịch sử
+                </button>
+            </div>
+
+            <div class="history-chips" id="search-history">
+                <!-- JS sẽ render chip lịch sử vào đây -->
+            </div>
+        </div>
+        <!-- /LỊCH SỬ TÌM KIẾM -->
         <!-- PHẦN NỘI DUNG SAU KHI TÌM KIẾM (ẩn lúc đầu, JS sẽ mở ra) -->
         <main id="home-content" class="home-content home-content--hidden">
 
@@ -101,17 +167,15 @@
                 <header class="forecast5-header">
                     <h3 class="home-card-title">Dự báo 5 ngày tới</h3>
                     <p class="forecast5-subtitle">
-                        Hiển thị nhiệt độ & trạng thái thời tiết mỗi ngày.
+                        Hiển thị nhiệt độ, trạng thái thời tiết, mưa, độ ẩm & gió cho từng ngày.
                     </p>
                 </header>
-
-                <div id="forecast5-list" class="forecast5-list">
-                    <!-- JS sẽ render các item forecast vào đây -->
-                    <div class="forecast5-empty">
-                        Chưa có dữ liệu. Vui lòng tìm kiếm một địa điểm.
-                    </div>
+                <!-- Timeline ngang -->
+                <div id="forecast5-list" class="forecast-timeline">
+                    <!-- JS sẽ render các card dự báo vào đây -->
                 </div>
             </section>
+
         </main>
     </div>
 </div>
